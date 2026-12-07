@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\WeddingPlanner.Domain\WeddingPlanner.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

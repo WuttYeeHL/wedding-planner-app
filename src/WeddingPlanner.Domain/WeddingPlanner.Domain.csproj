@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Target framework, nullable and implicit usings come from Directory.Build.props. -->
+  <!-- Domain has no project or package references by design. -->
+
+</Project>
