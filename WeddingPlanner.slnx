@@ -5,4 +5,8 @@
     <Project Path="src/WeddingPlanner.Domain/WeddingPlanner.Domain.csproj" />
     <Project Path="src/WeddingPlanner.Infrastructure/WeddingPlanner.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WeddingPlanner.IntegrationTests/WeddingPlanner.IntegrationTests.csproj" />
+    <Project Path="tests/WeddingPlanner.UnitTests/WeddingPlanner.UnitTests.csproj" />
+  </Folder>
 </Solution>
