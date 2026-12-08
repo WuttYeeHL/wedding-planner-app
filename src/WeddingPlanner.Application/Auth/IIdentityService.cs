@@ -1,0 +1,13 @@
+using WeddingPlanner.Application.Common;
+
+namespace WeddingPlanner.Application.Auth;
+
+/// <summary>
+/// User account operations. Implemented in Infrastructure with ASP.NET Core Identity,
+/// so Application does not depend on Identity or EF Core.
+/// </summary>
+public interface IIdentityService
+{
+    /// <summary>Creates an account. Fails with <see cref="AuthErrors.EmailAlreadyInUse"/> or a validation error.</summary>
+    Task<Result<UserResponse>> CreateUserAsync(string email, string password, string displayName, CancellationToken cancellationToken);
+}
