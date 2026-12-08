@@ -30,6 +30,7 @@ public static class ErrorResults
         var statusCode = error.Type switch
         {
             ErrorType.Conflict => StatusCodes.Status409Conflict,
+            ErrorType.Unauthorized => StatusCodes.Status401Unauthorized,
             _ => throw new UnreachableException($"No HTTP status mapped for error type {error.Type}."),
         };
 
