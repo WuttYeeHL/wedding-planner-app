@@ -1,0 +1,22 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using WeddingPlanner.Infrastructure.Identity;
+
+namespace WeddingPlanner.Infrastructure.Persistence;
+
+/// <summary>
+/// The application's single database context.
+/// Uses <see cref="IdentityUserContext{TUser, TKey}"/> (users, claims, logins, tokens) rather than
+/// IdentityDbContext, because wedding roles (Owner, Partner, Planner) are per wedding, not global Identity roles.
+/// </summary>
+public class AppDbContext(DbContextOptions<AppDbContext> options)
+    : IdentityUserContext<ApplicationUser, Guid>(options)
+{
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        // Identity's own table configuration must run first.
+        base.OnModelCreating(builder);
+
+        builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+    }
+}

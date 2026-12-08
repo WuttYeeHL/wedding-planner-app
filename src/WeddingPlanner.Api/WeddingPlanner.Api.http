@@ -1,6 +1,27 @@
 @WeddingPlanner.Api_HostAddress = http://localhost:5280
 
-GET {{WeddingPlanner.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Register a new account
+POST {{WeddingPlanner.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "alice@example.com",
+  "password": "Str0ng!Pass",
+  "displayName": "Alice"
+}
+
+### Log in (send this before "Who am I?")
+# @name login
+POST {{WeddingPlanner.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@example.com",
+  "password": "Str0ng!Pass"
+}
+
+### Who am I? Uses the token from the login response above.
+GET {{WeddingPlanner.Api_HostAddress}}/api/auth/me
+Authorization: Bearer {{login.response.body.$.accessToken}}
 
 ###

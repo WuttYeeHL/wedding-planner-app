@@ -4,8 +4,6 @@
     <IsPackable>false</IsPackable>
     <!-- xUnit v3 test projects run as their own executable (Microsoft Testing Platform). -->
     <OutputType>Exe</OutputType>
-    <!-- TEMPORARY: exit code 8 = "zero tests ran". Remove once this project has its first test. -->
-    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --ignore-exit-code 8</TestingPlatformCommandLineArguments>
   </PropertyGroup>
 
   <ItemGroup>
