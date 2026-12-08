@@ -51,4 +51,41 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager) : 
                 : nameof(RegisterRequest.Email))
             .ToDictionary(group => group.Key, group => group.Select(e => e.Description).ToArray()));
     }
+
+    public async Task<Result<UserResponse>> CheckCredentialsAsync(
+        string email, string password, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var user = await userManager.FindByEmailAsync(email);
+        if (user is null)
+        {
+            return AuthErrors.InvalidCredentials;
+        }
+
+        // Check lockout before the password, so a locked account cannot be used to keep guessing.
+        if (await userManager.IsLockedOutAsync(user))
+        {
+            return AuthErrors.LockedOut;
+        }
+
+        if (!await userManager.CheckPasswordAsync(user, password))
+        {
+            // Counts the failure; on reaching Lockout.MaxFailedAccessAttempts, Identity locks the account
+            // for Lockout.DefaultLockoutTimeSpan and resets the count.
+            await userManager.AccessFailedAsync(user);
+
+            return await userManager.IsLockedOutAsync(user)
+                ? AuthErrors.LockedOut
+                : AuthErrors.InvalidCredentials;
+        }
+
+        // A successful sign-in clears earlier failures, so they do not add up across days.
+        if (user.AccessFailedCount > 0)
+        {
+            await userManager.ResetAccessFailedCountAsync(user);
+        }
+
+        return new UserResponse(user.Id, user.Email!, user.DisplayName);
+    }
 }

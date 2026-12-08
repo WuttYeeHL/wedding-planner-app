@@ -7,11 +7,13 @@ namespace WeddingPlanner.UnitTests.Application.Auth;
 public class AuthServiceTests
 {
     private readonly FakeIdentityService _identityService = new();
+    private readonly FakeTokenService _tokenService = new();
     private readonly AuthService _authService;
 
     public AuthServiceTests()
     {
-        _authService = new AuthService(new RegisterRequestValidator(), _identityService);
+        _authService = new AuthService(
+            new RegisterRequestValidator(), new LoginRequestValidator(), _identityService, _tokenService);
     }
 
     [Fact]
@@ -24,7 +26,7 @@ public class AuthServiceTests
         result.IsSuccess.Should().BeFalse();
         result.Error!.Type.Should().Be(ErrorType.Validation);
         result.Error.ValidationErrors.Should().ContainKey(nameof(RegisterRequest.Email));
-        _identityService.Calls.Should().BeEmpty();
+        _identityService.CreateCalls.Should().BeEmpty();
     }
 
     [Fact]
@@ -35,7 +37,7 @@ public class AuthServiceTests
         var result = await _authService.RegisterAsync(request, TestContext.Current.CancellationToken);
 
         result.IsSuccess.Should().BeTrue();
-        _identityService.Calls.Should().ContainSingle()
+        _identityService.CreateCalls.Should().ContainSingle()
             .Which.Should().Be(("alice@example.com", "Str0ng!Pass", "Alice"));
     }
 
@@ -51,23 +53,80 @@ public class AuthServiceTests
         result.Error.Should().Be(AuthErrors.EmailAlreadyInUse);
     }
 
+    [Fact]
+    public async Task Login_with_invalid_request_returns_validation_error_without_checking_credentials()
+    {
+        var result = await _authService.LoginAsync(new LoginRequest("", ""), TestContext.Current.CancellationToken);
+
+        result.Error!.Type.Should().Be(ErrorType.Validation);
+        _identityService.CheckCalls.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Login_with_valid_credentials_returns_a_token_for_that_user()
+    {
+        var result = await _authService.LoginAsync(
+            new LoginRequest(" alice@example.com ", "Str0ng!Pass"),
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().Be(FakeTokenService.Token);
+        _identityService.CheckCalls.Should().ContainSingle().Which.Should().Be(("alice@example.com", "Str0ng!Pass"));
+        _tokenService.IssuedFor.Should().ContainSingle().Which.Email.Should().Be("alice@example.com");
+    }
+
+    [Fact]
+    public async Task Login_with_rejected_credentials_returns_the_error_without_issuing_a_token()
+    {
+        _identityService.NextError = AuthErrors.InvalidCredentials;
+
+        var result = await _authService.LoginAsync(
+            new LoginRequest("alice@example.com", "wrong"),
+            TestContext.Current.CancellationToken);
+
+        result.Error.Should().Be(AuthErrors.InvalidCredentials);
+        _tokenService.IssuedFor.Should().BeEmpty();
+    }
+
     /// <summary>Records calls and returns a success, or <see cref="NextError"/> when set.</summary>
     private sealed class FakeIdentityService : IIdentityService
     {
-        public List<(string Email, string Password, string DisplayName)> Calls { get; } = [];
+        public List<(string Email, string Password, string DisplayName)> CreateCalls { get; } = [];
+
+        public List<(string Email, string Password)> CheckCalls { get; } = [];
 
         public Error? NextError { get; set; }
 
         public Task<Result<UserResponse>> CreateUserAsync(
             string email, string password, string displayName, CancellationToken cancellationToken)
         {
-            Calls.Add((email, password, displayName));
+            CreateCalls.Add((email, password, displayName));
+            return Task.FromResult(Respond(email, displayName));
+        }
 
-            var result = NextError is null
+        public Task<Result<UserResponse>> CheckCredentialsAsync(
+            string email, string password, CancellationToken cancellationToken)
+        {
+            CheckCalls.Add((email, password));
+            return Task.FromResult(Respond(email, "Alice"));
+        }
+
+        private Result<UserResponse> Respond(string email, string displayName) =>
+            NextError is null
                 ? Result<UserResponse>.Success(new UserResponse(Guid.NewGuid(), email, displayName))
                 : Result<UserResponse>.Failure(NextError);
+    }
 
-            return Task.FromResult(result);
+    private sealed class FakeTokenService : ITokenService
+    {
+        public static readonly TokenResponse Token = new("fake-token", DateTimeOffset.UnixEpoch);
+
+        public List<UserResponse> IssuedFor { get; } = [];
+
+        public TokenResponse CreateAccessToken(UserResponse user)
+        {
+            IssuedFor.Add(user);
+            return Token;
         }
     }
 }

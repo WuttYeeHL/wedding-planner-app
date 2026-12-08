@@ -5,6 +5,7 @@ public enum ErrorType
 {
     Validation,
     Conflict,
+    Unauthorized,
 }
 
 /// <summary>An expected failure, with a stable <see cref="Code"/> the frontend can rely on.</summary>
@@ -17,4 +18,6 @@ public sealed record Error(string Code, string Description, ErrorType Type)
         new("Validation", "One or more validation errors occurred.", ErrorType.Validation) { ValidationErrors = errors };
 
     public static Error Conflict(string code, string description) => new(code, description, ErrorType.Conflict);
+
+    public static Error Unauthorized(string code, string description) => new(code, description, ErrorType.Unauthorized);
 }

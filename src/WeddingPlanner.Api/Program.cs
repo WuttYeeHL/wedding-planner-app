@@ -1,3 +1,4 @@
+using WeddingPlanner.Api.Auth;
 using WeddingPlanner.Application;
 using WeddingPlanner.Infrastructure;
 
@@ -7,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddJwtAuthentication();
 
 // Errors (including unhandled exceptions) are returned as RFC 9457 ProblemDetails.
 builder.Services.AddProblemDetails();
@@ -32,6 +34,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// Authentication (who are you? reads the bearer token) must run before authorization (are you allowed?).
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

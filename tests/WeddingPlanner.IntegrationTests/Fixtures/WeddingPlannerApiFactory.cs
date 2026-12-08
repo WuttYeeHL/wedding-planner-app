@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.SqlClient;
@@ -29,6 +30,9 @@ public class WeddingPlannerApiFactory : WebApplicationFactory<Program>, IAsyncLi
         InitialCatalog = "WeddingPlannerTests",
     }.ConnectionString;
 
+    // A fresh random key per test run; user-secrets are not loaded in the "Testing" environment.
+    public string JwtSigningKey { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+
     public async ValueTask InitializeAsync()
     {
         await _sqlContainer.StartAsync();
@@ -44,6 +48,7 @@ public class WeddingPlannerApiFactory : WebApplicationFactory<Program>, IAsyncLi
         // "Testing" (not "Development") so local user-secrets are not loaded and cannot point tests at the dev database.
         builder.UseEnvironment("Testing");
         builder.UseSetting($"ConnectionStrings:{DependencyInjection.ConnectionStringName}", DatabaseConnectionString);
+        builder.UseSetting("Jwt:SigningKey", JwtSigningKey);
     }
 
     public override async ValueTask DisposeAsync()
