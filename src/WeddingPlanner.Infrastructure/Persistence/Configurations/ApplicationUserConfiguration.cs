@@ -13,5 +13,11 @@ public class ApplicationUserConfiguration : IEntityTypeConfiguration<Application
         builder.Property(u => u.DisplayName)
             .IsRequired()
             .HasMaxLength(DisplayNameMaxLength);
+
+        // Identity creates "EmailIndex" as non-unique and only checks uniqueness in code (check, then insert),
+        // which two simultaneous sign-ups can race past. Making the index unique lets the database enforce it.
+        builder.HasIndex(u => u.NormalizedEmail)
+            .HasDatabaseName("EmailIndex")
+            .IsUnique();
     }
 }
