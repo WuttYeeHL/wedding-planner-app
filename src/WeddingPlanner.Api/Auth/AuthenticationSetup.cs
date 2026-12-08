@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -53,7 +54,10 @@ public static class AuthenticationSetup
                 };
             });
 
-        services.AddAuthorization();
+        // Secure by default: every endpoint requires a signed-in user unless marked [AllowAnonymous].
+        // Forgetting [Authorize] on a new endpoint therefore cannot make it public by accident.
+        services.AddAuthorizationBuilder()
+            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
         return services;
     }

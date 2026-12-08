@@ -29,7 +29,8 @@ app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    // The OpenAPI document is public in Development; the fallback policy would otherwise require a token.
+    app.MapOpenApi().AllowAnonymous();
 }
 
 app.UseHttpsRedirection();

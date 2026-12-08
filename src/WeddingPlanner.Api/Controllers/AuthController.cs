@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WeddingPlanner.Api.Common;
 using WeddingPlanner.Application.Auth;
@@ -8,6 +9,7 @@ namespace WeddingPlanner.Api.Controllers;
 [Route("api/auth")]
 public sealed class AuthController(AuthService authService) : ControllerBase
 {
+    [AllowAnonymous]
     [HttpPost("register")]
     [ProducesResponseType<UserResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -21,6 +23,7 @@ public sealed class AuthController(AuthService authService) : ControllerBase
             : this.ToProblem(result.Error);
     }
 
+    [AllowAnonymous]
     [HttpPost("login")]
     [ProducesResponseType<TokenResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
