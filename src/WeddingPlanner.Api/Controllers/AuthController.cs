@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WeddingPlanner.Api.Auth;
 using WeddingPlanner.Api.Common;
 using WeddingPlanner.Application.Auth;
 
@@ -31,6 +32,19 @@ public sealed class AuthController(AuthService authService) : ControllerBase
     public async Task<ActionResult<TokenResponse>> Login(LoginRequest request, CancellationToken cancellationToken)
     {
         var result = await authService.LoginAsync(request, cancellationToken);
+
+        return result.IsSuccess
+            ? Ok(result.Value)
+            : this.ToProblem(result.Error);
+    }
+
+    // No [Authorize] needed: the fallback policy (AuthenticationSetup) requires a signed-in user by default.
+    [HttpGet("me")]
+    [ProducesResponseType<UserResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<UserResponse>> Me(CancellationToken cancellationToken)
+    {
+        var result = await authService.GetCurrentUserAsync(User.GetUserId(), cancellationToken);
 
         return result.IsSuccess
             ? Ok(result.Value)

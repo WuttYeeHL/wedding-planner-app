@@ -10,4 +10,18 @@ Content-Type: application/json
   "displayName": "Alice"
 }
 
+### Log in (send this before "Who am I?")
+# @name login
+POST {{WeddingPlanner.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@example.com",
+  "password": "Str0ng!Pass"
+}
+
+### Who am I? Uses the token from the login response above.
+GET {{WeddingPlanner.Api_HostAddress}}/api/auth/me
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
 ###

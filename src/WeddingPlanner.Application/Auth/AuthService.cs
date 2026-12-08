@@ -44,4 +44,15 @@ public sealed class AuthService(
 
         return tokenService.CreateAccessToken(credentials.Value);
     }
+
+    /// <summary>
+    /// Returns the signed-in user's current details from the database (not from the token,
+    /// which could be up to an hour old).
+    /// </summary>
+    public async Task<Result<UserResponse>> GetCurrentUserAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var user = await identityService.FindUserAsync(userId, cancellationToken);
+
+        return user is null ? AuthErrors.UserNotFound : user;
+    }
 }

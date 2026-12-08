@@ -88,6 +88,25 @@ public class AuthServiceTests
         _tokenService.IssuedFor.Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task Get_current_user_returns_the_stored_user()
+    {
+        var stored = new UserResponse(Guid.NewGuid(), "alice@example.com", "Alice");
+        _identityService.StoredUsers.Add(stored);
+
+        var result = await _authService.GetCurrentUserAsync(stored.Id, TestContext.Current.CancellationToken);
+
+        result.Value.Should().Be(stored);
+    }
+
+    [Fact]
+    public async Task Get_current_user_for_a_deleted_account_returns_user_not_found()
+    {
+        var result = await _authService.GetCurrentUserAsync(Guid.NewGuid(), TestContext.Current.CancellationToken);
+
+        result.Error.Should().Be(AuthErrors.UserNotFound);
+    }
+
     /// <summary>Records calls and returns a success, or <see cref="NextError"/> when set.</summary>
     private sealed class FakeIdentityService : IIdentityService
     {
@@ -96,6 +115,11 @@ public class AuthServiceTests
         public List<(string Email, string Password)> CheckCalls { get; } = [];
 
         public Error? NextError { get; set; }
+
+        public List<UserResponse> StoredUsers { get; } = [];
+
+        public Task<UserResponse?> FindUserAsync(Guid userId, CancellationToken cancellationToken) =>
+            Task.FromResult(StoredUsers.SingleOrDefault(u => u.Id == userId));
 
         public Task<Result<UserResponse>> CreateUserAsync(
             string email, string password, string displayName, CancellationToken cancellationToken)

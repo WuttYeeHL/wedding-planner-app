@@ -88,4 +88,13 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager) : 
 
         return new UserResponse(user.Id, user.Email!, user.DisplayName);
     }
+
+    public async Task<UserResponse?> FindUserAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var user = await userManager.FindByIdAsync(userId.ToString());
+
+        return user is null ? null : new UserResponse(user.Id, user.Email!, user.DisplayName);
+    }
 }

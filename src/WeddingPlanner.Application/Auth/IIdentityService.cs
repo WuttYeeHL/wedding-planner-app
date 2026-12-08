@@ -16,4 +16,7 @@ public interface IIdentityService
     /// Fails with <see cref="AuthErrors.InvalidCredentials"/> or <see cref="AuthErrors.LockedOut"/>.
     /// </summary>
     Task<Result<UserResponse>> CheckCredentialsAsync(string email, string password, CancellationToken cancellationToken);
+
+    /// <summary>Finds an account by id, or returns null if it does not exist.</summary>
+    Task<UserResponse?> FindUserAsync(Guid userId, CancellationToken cancellationToken);
 }
