@@ -1,3 +1,13 @@
 @WeddingPlanner.Api_HostAddress = http://localhost:5280
 
+### Register a new account
+POST {{WeddingPlanner.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "alice@example.com",
+  "password": "Str0ng!Pass",
+  "displayName": "Alice"
+}
+
 ###

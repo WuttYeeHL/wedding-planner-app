@@ -1,17 +1,30 @@
+using WeddingPlanner.Application;
 using WeddingPlanner.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
+builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddControllers();
+
+// Errors (including unhandled exceptions) are returned as RFC 9457 ProblemDetails.
+builder.Services.AddProblemDetails();
+
+builder.Services.AddControllers(options =>
+{
+    // By default [ApiController] rejects null non-nullable properties before FluentValidation runs,
+    // with differently worded messages. Turn that off so FluentValidation is the single source of validation errors.
+    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+});
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

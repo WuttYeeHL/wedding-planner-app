@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using WeddingPlanner.Application.Auth;
 using WeddingPlanner.Infrastructure.Identity;
 using WeddingPlanner.Infrastructure.Persistence;
 
@@ -27,11 +28,16 @@ public static class DependencyInjection
         services.AddIdentityCore<ApplicationUser>(options =>
             {
                 options.User.RequireUniqueEmail = true;
-                options.Password.RequiredLength = 8;
+                // The user name is the email, already validated as an email; the default character list
+                // would wrongly reject valid addresses such as o'brien@example.com.
+                options.User.AllowedUserNameCharacters = string.Empty;
+                options.Password.RequiredLength = UserConstraints.PasswordMinLength;
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
             })
             .AddEntityFrameworkStores<AppDbContext>();
+
+        services.AddScoped<IIdentityService, IdentityService>();
 
         return services;
     }
