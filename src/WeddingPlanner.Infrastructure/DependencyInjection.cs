@@ -2,8 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using WeddingPlanner.Application.Auth;
+using WeddingPlanner.Application.Weddings;
 using WeddingPlanner.Infrastructure.Identity;
 using WeddingPlanner.Infrastructure.Persistence;
+using WeddingPlanner.Infrastructure.Persistence.Repositories;
 
 namespace WeddingPlanner.Infrastructure;
 
@@ -38,6 +40,10 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<AppDbContext>();
 
         services.AddScoped<IIdentityService, IdentityService>();
+        services.AddScoped<IWeddingRepository, WeddingRepository>();
+
+        // The real clock. Application code asks for TimeProvider so tests can supply a fixed time.
+        services.AddSingleton(TimeProvider.System);
 
         return services;
     }

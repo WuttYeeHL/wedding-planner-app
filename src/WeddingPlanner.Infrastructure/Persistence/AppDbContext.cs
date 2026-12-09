@@ -15,6 +15,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 {
     public DbSet<Wedding> Weddings => Set<Wedding>();
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        // Every DateTime is stored as UTC, but SQL Server's datetime2 does not record that, so values read back
+        // are "Unspecified" and serialise to JSON without the "Z" suffix. Mark them as UTC on the way out.
+        // (Converters are never given nulls, so the same converter also covers DateTime? properties.)
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+        configurationBuilder.Properties<DateTime?>().HaveConversion<UtcDateTimeConverter>();
+    }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         // Identity's own table configuration must run first.

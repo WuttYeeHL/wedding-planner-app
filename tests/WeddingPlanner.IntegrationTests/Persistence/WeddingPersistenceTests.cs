@@ -1,9 +1,7 @@
 using AwesomeAssertions;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WeddingPlanner.Domain.Weddings;
-using WeddingPlanner.Infrastructure.Identity;
 using WeddingPlanner.Infrastructure.Persistence;
 using WeddingPlanner.IntegrationTests.Fixtures;
 
@@ -18,7 +16,7 @@ public class WeddingPersistenceTests(WeddingPlannerApiFactory factory)
     public async Task Wedding_and_owner_membership_round_trip()
     {
         var ct = TestContext.Current.CancellationToken;
-        var userId = await CreateUserAsync(ct);
+        var userId = await TestUsers.CreateAsync(factory, ct);
         var wedding = Wedding.Create("Alex & Sam", new DateOnly(2027, 11, 20), 35_000.50m, userId, UtcNow);
 
         using (var scope = factory.Services.CreateScope())
@@ -40,11 +38,13 @@ public class WeddingPersistenceTests(WeddingPlannerApiFactory factory)
             loaded.WeddingDate.Should().Be(new DateOnly(2027, 11, 20));
             loaded.TotalBudget.Should().Be(35_000.50m);
             loaded.CreatedAtUtc.Should().Be(UtcNow);
+            loaded.CreatedAtUtc.Kind.Should().Be(DateTimeKind.Utc);
 
             var member = loaded.Members.Should().ContainSingle().Subject;
             member.UserId.Should().Be(userId);
             member.Role.Should().Be(WeddingRole.Owner);
             member.JoinedAtUtc.Should().Be(UtcNow);
+            member.JoinedAtUtc.Kind.Should().Be(DateTimeKind.Utc);
         }
     }
 
@@ -61,21 +61,5 @@ public class WeddingPersistenceTests(WeddingPlannerApiFactory factory)
         var act = () => db.SaveChangesAsync(ct);
 
         await act.Should().ThrowAsync<DbUpdateException>();
-    }
-
-    private async Task<Guid> CreateUserAsync(CancellationToken ct)
-    {
-        using var scope = factory.Services.CreateScope();
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-
-        // Unique email per test: tests share one database.
-        var email = $"{Guid.NewGuid():N}@example.com";
-        var user = new ApplicationUser { UserName = email, Email = email, DisplayName = "Test User" };
-
-        ct.ThrowIfCancellationRequested();
-        var result = await userManager.CreateAsync(user);
-        result.Succeeded.Should().BeTrue(string.Join(", ", result.Errors.Select(e => e.Description)));
-
-        return user.Id;
     }
 }
