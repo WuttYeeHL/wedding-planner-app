@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using WeddingPlanner.Application.Auth;
 using WeddingPlanner.Application.Weddings;
 using WeddingPlanner.Infrastructure.Identity;
@@ -43,7 +44,8 @@ public static class DependencyInjection
         services.AddScoped<IWeddingRepository, WeddingRepository>();
 
         // The real clock. Application code asks for TimeProvider so tests can supply a fixed time.
-        services.AddSingleton(TimeProvider.System);
+        // TryAdd: the Api also registers it (for JWT expiry); whichever runs first wins, and both are the same clock.
+        services.TryAddSingleton(TimeProvider.System);
 
         return services;
     }

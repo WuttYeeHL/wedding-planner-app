@@ -31,6 +31,7 @@ public static class ErrorResults
         {
             ErrorType.Conflict => StatusCodes.Status409Conflict,
             ErrorType.Unauthorized => StatusCodes.Status401Unauthorized,
+            ErrorType.NotFound => StatusCodes.Status404NotFound,
             _ => throw new UnreachableException($"No HTTP status mapped for error type {error.Type}."),
         };
 
