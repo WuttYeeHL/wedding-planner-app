@@ -6,6 +6,7 @@ public enum ErrorType
     Validation,
     Conflict,
     Unauthorized,
+    NotFound,
 }
 
 /// <summary>An expected failure, with a stable <see cref="Code"/> the frontend can rely on.</summary>
@@ -20,4 +21,6 @@ public sealed record Error(string Code, string Description, ErrorType Type)
     public static Error Conflict(string code, string description) => new(code, description, ErrorType.Conflict);
 
     public static Error Unauthorized(string code, string description) => new(code, description, ErrorType.Unauthorized);
+
+    public static Error NotFound(string code, string description) => new(code, description, ErrorType.NotFound);
 }
