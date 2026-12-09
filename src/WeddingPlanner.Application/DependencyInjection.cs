@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using WeddingPlanner.Application.Auth;
+using WeddingPlanner.Application.Weddings;
 
 namespace WeddingPlanner.Application;
 
@@ -11,6 +12,7 @@ public static class DependencyInjection
     {
         services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();
         services.AddScoped<AuthService>();
+        services.AddScoped<WeddingService>();
 
         return services;
     }

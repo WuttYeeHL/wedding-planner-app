@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using WeddingPlanner.Api.Auth;
 using WeddingPlanner.Application;
 using WeddingPlanner.Infrastructure;
@@ -18,6 +19,12 @@ builder.Services.AddControllers(options =>
     // By default [ApiController] rejects null non-nullable properties before FluentValidation runs,
     // with differently worded messages. Turn that off so FluentValidation is the single source of validation errors.
     options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+})
+.AddJsonOptions(options =>
+{
+    // Enums as names ("Owner") instead of numbers (1), in responses and requests:
+    // readable for the client, and the OpenAPI document lists the allowed values.
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

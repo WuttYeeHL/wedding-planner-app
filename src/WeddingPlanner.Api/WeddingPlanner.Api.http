@@ -24,4 +24,24 @@ Content-Type: application/json
 GET {{WeddingPlanner.Api_HostAddress}}/api/auth/me
 Authorization: Bearer {{login.response.body.$.accessToken}}
 
+### Create a wedding (you become its Owner). weddingDate is optional; totalBudget is in NZD.
+# @name createWedding
+POST {{WeddingPlanner.Api_HostAddress}}/api/weddings
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Alex & Sam",
+  "weddingDate": "2027-11-20",
+  "totalBudget": 35000
+}
+
+### List my weddings
+GET {{WeddingPlanner.Api_HostAddress}}/api/weddings
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Get the wedding created above
+GET {{WeddingPlanner.Api_HostAddress}}/api/weddings/{{createWedding.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
 ###
