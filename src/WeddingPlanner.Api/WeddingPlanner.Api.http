@@ -44,4 +44,43 @@ Authorization: Bearer {{login.response.body.$.accessToken}}
 GET {{WeddingPlanner.Api_HostAddress}}/api/weddings/{{createWedding.response.body.$.id}}
 Authorization: Bearer {{login.response.body.$.accessToken}}
 
+### Add an event to the wedding created above. Only name is required; startTime is local NZ time.
+# @name createEvent
+POST {{WeddingPlanner.Api_HostAddress}}/api/weddings/{{createWedding.response.body.$.id}}/events
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Ceremony",
+  "date": "2027-11-20",
+  "startTime": "15:30:00",
+  "venueName": "Kumeu Valley Estate",
+  "venueAddress": "1 Vineyard Road, Kumeu"
+}
+
+### List the wedding's events (by date, then start time)
+GET {{WeddingPlanner.Api_HostAddress}}/api/weddings/{{createWedding.response.body.$.id}}/events
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Get the event created above
+GET {{WeddingPlanner.Api_HostAddress}}/api/weddings/{{createWedding.response.body.$.id}}/events/{{createEvent.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Update the event (replaces every field: ones left out are cleared)
+PUT {{WeddingPlanner.Api_HostAddress}}/api/weddings/{{createWedding.response.body.$.id}}/events/{{createEvent.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Ceremony",
+  "date": "2027-11-20",
+  "startTime": "16:00:00",
+  "venueName": "Kumeu Valley Estate",
+  "venueAddress": "1 Vineyard Road, Kumeu"
+}
+
+### Delete the event
+DELETE {{WeddingPlanner.Api_HostAddress}}/api/weddings/{{createWedding.response.body.$.id}}/events/{{createEvent.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
 ###

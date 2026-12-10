@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using WeddingPlanner.Application.Common;
 using WeddingPlanner.Application.Weddings;
 using WeddingPlanner.Domain.Weddings;
+using WeddingPlanner.UnitTests.Application.Fakes;
 
 namespace WeddingPlanner.UnitTests.Application.Weddings;
 
@@ -130,35 +131,5 @@ public class WeddingServiceTests
         var wedding = Wedding.Create(name, date, 10_000m, owner, Now.UtcDateTime);
         _repository.Weddings.Add(wedding);
         return wedding;
-    }
-
-    /// <summary>In-memory repository that applies the same membership filter as the real one.</summary>
-    private sealed class FakeWeddingRepository : IWeddingRepository
-    {
-        public List<Wedding> Weddings { get; } = [];
-
-        public int SaveCount { get; private set; }
-
-        public void Add(Wedding wedding) => Weddings.Add(wedding);
-
-        public Task<Wedding?> GetForMemberAsync(Guid weddingId, Guid userId, CancellationToken cancellationToken) =>
-            Task.FromResult(Weddings.SingleOrDefault(w => w.Id == weddingId && IsMember(w, userId)));
-
-        public Task<IReadOnlyList<Wedding>> ListForMemberAsync(Guid userId, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<Wedding>>(Weddings.Where(w => IsMember(w, userId)).ToList());
-
-        public Task SaveChangesAsync(CancellationToken cancellationToken)
-        {
-            SaveCount++;
-            return Task.CompletedTask;
-        }
-
-        private static bool IsMember(Wedding wedding, Guid userId) => wedding.Members.Any(m => m.UserId == userId);
-    }
-
-    /// <summary>A clock that always returns the same time.</summary>
-    private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => now;
     }
 }
