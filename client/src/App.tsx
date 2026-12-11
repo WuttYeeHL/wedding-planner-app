@@ -1,8 +1,19 @@
+import { useState } from 'react'
+import { BrowserRouter } from 'react-router'
+import { AppProviders } from './app/AppProviders'
+import { AppRoutes } from './app/AppRoutes'
+import { createQueryClient } from './app/queryClient'
+
 function App() {
+  // Created once per app (not on every render), so the query cache survives re-renders.
+  const [queryClient] = useState(createQueryClient)
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-stone-50">
-      <h1 className="text-3xl font-semibold text-stone-800">Wedding Planner</h1>
-    </main>
+    <AppProviders queryClient={queryClient}>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </AppProviders>
   )
 }
 
