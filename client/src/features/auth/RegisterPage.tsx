@@ -1,10 +1,10 @@
 import { type FormEvent, useState } from 'react'
 import { Link, Navigate } from 'react-router'
+import { FormError } from '../../components/FormError'
+import { TextField } from '../../components/TextField'
 import { getFieldErrors, getFormErrorMessage } from '../../lib/apiErrors'
 import { useAuth } from './AuthContext'
-import { FormError } from './FormError'
 import { useRegister } from './hooks'
-import { TextField } from './TextField'
 
 export function RegisterPage() {
   const { isSignedIn } = useAuth()

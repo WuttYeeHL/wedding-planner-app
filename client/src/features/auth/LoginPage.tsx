@@ -1,11 +1,11 @@
 import { type FormEvent, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
+import { FormError } from '../../components/FormError'
+import { TextField } from '../../components/TextField'
 import { getFieldErrors, getFormErrorMessage } from '../../lib/apiErrors'
 import { useAuth } from './AuthContext'
-import { FormError } from './FormError'
 import { useLogin } from './hooks'
 import type { LoginRedirectState } from './RequireAuth'
-import { TextField } from './TextField'
 
 export function LoginPage() {
   const { isSignedIn } = useAuth()
