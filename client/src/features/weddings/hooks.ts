@@ -30,7 +30,8 @@ export function useWedding(id: string) {
 
 /**
  * Creates a wedding. The response is the full wedding, so it goes straight into the cache:
- * its details page then shows without fetching it again. The list is out of date, so it is refetched.
+ * its details page then shows at once, with no loading state (it still refreshes in the background,
+ * as staleTime is 0). The list is out of date, so it is refetched.
  */
 export function useCreateWedding() {
   const queryClient = useQueryClient()
