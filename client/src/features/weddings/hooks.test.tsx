@@ -6,24 +6,8 @@ import { describe, expect, it } from 'vitest'
 import { ApiError } from '../../lib/apiClient'
 import { problemResponse } from '../../test/auth'
 import { server } from '../../test/server'
+import { testWedding as wedding, testWeddingSummary as summary } from '../../test/weddings'
 import { useCreateWedding, useWedding, useWeddings, weddingKeys } from './hooks'
-import type { WeddingResponse, WeddingSummaryResponse } from './types'
-
-const wedding: WeddingResponse = {
-  id: '3b1e7c52-0000-4000-8000-000000000001',
-  name: 'Aroha & Tom',
-  weddingDate: '2027-03-20',
-  totalBudget: 25000,
-  createdAtUtc: '2026-12-01T09:30:00Z',
-  myRole: 'Owner',
-}
-
-const summary: WeddingSummaryResponse = {
-  id: wedding.id,
-  name: wedding.name,
-  weddingDate: wedding.weddingDate,
-  myRole: wedding.myRole,
-}
 
 /** Renders a hook with its own query client, which the test can inspect. Retries are off. */
 function renderWithQueryClient<T>(hook: () => T) {
