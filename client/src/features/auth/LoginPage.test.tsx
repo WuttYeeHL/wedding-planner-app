@@ -7,6 +7,7 @@ import { getAccessToken } from '../../lib/authToken'
 import { problemResponse, signInTestUser, testToken, testUser } from '../../test/auth'
 import { renderWithProviders } from '../../test/renderWithProviders'
 import { server } from '../../test/server'
+import { serveTestWeddings } from '../../test/weddings'
 
 describe('LoginPage', () => {
   it('sends a signed-out user to the login page', async () => {
@@ -24,6 +25,7 @@ describe('LoginPage', () => {
       }),
       http.get('/api/auth/me', () => HttpResponse.json(testUser)),
     )
+    serveTestWeddings()
     const user = userEvent.setup()
     renderWithProviders(<AppRoutes />, { route: '/' })
 
@@ -31,7 +33,7 @@ describe('LoginPage', () => {
     await user.type(screen.getByLabelText('Password'), 'Str0ng!Pass')
     await user.click(screen.getByRole('button', { name: 'Log in' }))
 
-    expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Your weddings' })).toBeInTheDocument()
     expect(received).toEqual({ email: 'aroha@example.com', password: 'Str0ng!Pass' })
     expect(getAccessToken()).toBe(testToken.accessToken)
   })
@@ -74,9 +76,10 @@ describe('LoginPage', () => {
 
   it('sends a signed-in user on to the home page', async () => {
     signInTestUser()
+    serveTestWeddings()
 
     renderWithProviders(<AppRoutes />, { route: '/login' })
 
-    expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Your weddings' })).toBeInTheDocument()
   })
 })

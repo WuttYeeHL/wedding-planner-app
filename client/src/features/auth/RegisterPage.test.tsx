@@ -7,6 +7,7 @@ import { getAccessToken } from '../../lib/authToken'
 import { problemResponse, testToken, testUser } from '../../test/auth'
 import { renderWithProviders } from '../../test/renderWithProviders'
 import { server } from '../../test/server'
+import { serveTestWeddings } from '../../test/weddings'
 
 async function fillInAndSubmit() {
   const user = userEvent.setup()
@@ -31,11 +32,12 @@ describe('RegisterPage', () => {
       }),
       http.get('/api/auth/me', () => HttpResponse.json(testUser)),
     )
+    serveTestWeddings()
     renderWithProviders(<AppRoutes />, { route: '/register' })
 
     await fillInAndSubmit()
 
-    expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Your weddings' })).toBeInTheDocument()
     expect(registered).toEqual({ email: 'aroha@example.com', password: 'Str0ng!Pass', displayName: 'Aroha' })
     expect(loggedIn).toEqual({ email: 'aroha@example.com', password: 'Str0ng!Pass' })
     expect(getAccessToken()).toBe(testToken.accessToken)

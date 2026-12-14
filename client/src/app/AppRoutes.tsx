@@ -1,7 +1,10 @@
-import { Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import { LoginPage } from '../features/auth/LoginPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
 import { RequireAuth } from '../features/auth/RequireAuth'
+import { CreateWeddingPage } from '../features/weddings/CreateWeddingPage'
+import { WeddingDetailsPage } from '../features/weddings/WeddingDetailsPage'
+import { WeddingsListPage } from '../features/weddings/WeddingsListPage'
 import { AppLayout } from './AppLayout'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -18,8 +21,12 @@ export function AppRoutes() {
 
         {/* Pages for signed-in users only. */}
         <Route element={<RequireAuth />}>
-          {/* Placeholder until the weddings step, when "/" redirects to the weddings list. */}
-          <Route index element={<h1 className="text-2xl font-semibold">Welcome</h1>} />
+          {/* The weddings list is the home page. replace: "Back" skips "/" instead of redirecting again. */}
+          <Route index element={<Navigate to="/weddings" replace />} />
+          <Route path="weddings" element={<WeddingsListPage />} />
+          {/* React Router ranks the fixed "new" above the :weddingId parameter, whatever the order here. */}
+          <Route path="weddings/new" element={<CreateWeddingPage />} />
+          <Route path="weddings/:weddingId" element={<WeddingDetailsPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

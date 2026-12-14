@@ -6,11 +6,13 @@ import { getAccessToken, setAccessToken } from '../lib/authToken'
 import { signInTestUser, testToken } from '../test/auth'
 import { renderWithProviders } from '../test/renderWithProviders'
 import { server } from '../test/server'
+import { serveTestWeddings } from '../test/weddings'
 import { AppRoutes } from './AppRoutes'
 
 describe('AppLayout', () => {
   it("shows the signed-in user's name", async () => {
     signInTestUser()
+    serveTestWeddings()
 
     renderWithProviders(<AppRoutes />)
 
@@ -19,6 +21,7 @@ describe('AppLayout', () => {
 
   it('logs out and goes to the login page', async () => {
     signInTestUser()
+    serveTestWeddings()
     const user = userEvent.setup()
     renderWithProviders(<AppRoutes />)
 
@@ -31,6 +34,7 @@ describe('AppLayout', () => {
   it('goes to the login page when the API no longer accepts the token', async () => {
     setAccessToken(testToken)
     server.use(http.get('/api/auth/me', () => new HttpResponse(null, { status: 401 })))
+    serveTestWeddings()
 
     renderWithProviders(<AppRoutes />)
 
