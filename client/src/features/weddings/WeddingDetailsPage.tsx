@@ -3,6 +3,7 @@ import { FormError } from '../../components/FormError'
 import { ApiError } from '../../lib/apiClient'
 import { getFormErrorMessage } from '../../lib/apiErrors'
 import { formatDateOnly, formatNzd } from '../../lib/format'
+import { EventsSection } from '../events/EventsSection'
 import { useWedding } from './hooks'
 import type { WeddingResponse } from './types'
 
@@ -36,6 +37,7 @@ function WeddingDetails({ id }: { id: string }) {
         <FormError message={getFormErrorMessage(wedding.error)} />
       )}
 
+      {/* Inside the summary, so the events are only requested once the wedding has loaded. */}
       {wedding.data && <WeddingSummary wedding={wedding.data} />}
     </section>
   )
@@ -63,6 +65,8 @@ function WeddingSummary({ wedding }: { wedding: WeddingResponse }) {
           <dd className="font-medium">{formatNzd(wedding.totalBudget)}</dd>
         </div>
       </dl>
+
+      <EventsSection weddingId={wedding.id} />
     </>
   )
 }

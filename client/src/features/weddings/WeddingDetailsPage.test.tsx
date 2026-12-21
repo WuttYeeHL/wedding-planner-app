@@ -4,6 +4,7 @@ import { delay, http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { AppRoutes } from '../../app/AppRoutes'
 import { problemResponse, signInTestUser } from '../../test/auth'
+import { serveTestEvents, testEvent } from '../../test/events'
 import { renderWithProviders } from '../../test/renderWithProviders'
 import { server } from '../../test/server'
 import { testWedding } from '../../test/weddings'
@@ -15,6 +16,7 @@ describe('WeddingDetailsPage', () => {
   it("shows the wedding's name, date, budget and the user's role", async () => {
     signInTestUser()
     server.use(http.get(weddingApiPath, () => HttpResponse.json(testWedding)))
+    serveTestEvents()
 
     renderWithProviders(<AppRoutes />, { route: weddingPath })
 
@@ -25,9 +27,21 @@ describe('WeddingDetailsPage', () => {
     expect(screen.getByRole('link', { name: '← All weddings' })).toHaveAttribute('href', '/weddings')
   })
 
+  it("shows the wedding's events", async () => {
+    signInTestUser()
+    server.use(http.get(weddingApiPath, () => HttpResponse.json(testWedding)))
+    serveTestEvents([testEvent])
+
+    renderWithProviders(<AppRoutes />, { route: weddingPath })
+
+    expect(await screen.findByRole('heading', { name: 'Events' })).toBeInTheDocument()
+    expect(await screen.findByText('Ceremony')).toBeInTheDocument()
+  })
+
   it('says when the wedding has no date yet', async () => {
     signInTestUser()
     server.use(http.get(weddingApiPath, () => HttpResponse.json({ ...testWedding, weddingDate: null })))
+    serveTestEvents()
 
     renderWithProviders(<AppRoutes />, { route: weddingPath })
 
@@ -68,6 +82,7 @@ describe('WeddingDetailsPage', () => {
         return HttpResponse.json(testWedding)
       }),
     )
+    serveTestEvents()
     const user = userEvent.setup()
     renderWithProviders(<AppRoutes />, { route: '/weddings/new' })
 
