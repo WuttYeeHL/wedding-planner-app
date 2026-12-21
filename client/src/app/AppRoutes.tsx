@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { LoginPage } from '../features/auth/LoginPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
 import { RequireAuth } from '../features/auth/RequireAuth'
+import { CreateEventPage } from '../features/events/CreateEventPage'
 import { CreateWeddingPage } from '../features/weddings/CreateWeddingPage'
 import { WeddingDetailsPage } from '../features/weddings/WeddingDetailsPage'
 import { WeddingsListPage } from '../features/weddings/WeddingsListPage'
@@ -27,6 +28,7 @@ export function AppRoutes() {
           {/* React Router ranks the fixed "new" above the :weddingId parameter, whatever the order here. */}
           <Route path="weddings/new" element={<CreateWeddingPage />} />
           <Route path="weddings/:weddingId" element={<WeddingDetailsPage />} />
+          <Route path="weddings/:weddingId/events/new" element={<CreateEventPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
