@@ -3,6 +3,7 @@ import { LoginPage } from '../features/auth/LoginPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
 import { RequireAuth } from '../features/auth/RequireAuth'
 import { CreateEventPage } from '../features/events/CreateEventPage'
+import { EditEventPage } from '../features/events/EditEventPage'
 import { CreateWeddingPage } from '../features/weddings/CreateWeddingPage'
 import { WeddingDetailsPage } from '../features/weddings/WeddingDetailsPage'
 import { WeddingsListPage } from '../features/weddings/WeddingsListPage'
@@ -29,6 +30,7 @@ export function AppRoutes() {
           <Route path="weddings/new" element={<CreateWeddingPage />} />
           <Route path="weddings/:weddingId" element={<WeddingDetailsPage />} />
           <Route path="weddings/:weddingId/events/new" element={<CreateEventPage />} />
+          <Route path="weddings/:weddingId/events/:eventId/edit" element={<EditEventPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
