@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { Route, Routes, useParams } from 'react-router'
@@ -203,5 +203,96 @@ describe('EditEventPage', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     expect(await screen.findByRole('link', { name: 'Edit Church ceremony' })).toBeInTheDocument()
+  })
+})
+
+describe('EditEventPage: deleting', () => {
+  /** Opens the edit page and its delete dialog. */
+  async function openDeleteDialog() {
+    serveEvent(testEvent)
+    const user = userEvent.setup()
+    renderEditPage()
+
+    await user.click(await screen.findByRole('button', { name: 'Delete event' }))
+    const dialog = screen.getByRole('dialog', { name: 'Delete this event?' })
+
+    return { user, dialog }
+  }
+
+  function captureDeleteRequest() {
+    const captured = { deleted: false }
+    server.use(
+      http.delete(eventApiPath(testEvent), () => {
+        captured.deleted = true
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    return captured
+  }
+
+  it('asks for confirmation, naming the event', async () => {
+    const { dialog } = await openDeleteDialog()
+
+    expect(dialog).toHaveAccessibleDescription('"Ceremony" will be removed from the wedding. This cannot be undone.')
+  })
+
+  it('does not delete when the user cancels', async () => {
+    // No DELETE handler: a request would fail the test (see setup.ts).
+    const { user, dialog } = await openDeleteDialog()
+
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Edit Ceremony' })).toBeInTheDocument()
+  })
+
+  it("deletes the event and goes back to the wedding's page", async () => {
+    const captured = captureDeleteRequest()
+    const { user, dialog } = await openDeleteDialog()
+
+    await user.click(within(dialog).getByRole('button', { name: 'Delete event' }))
+
+    expect(await screen.findByRole('heading', { name: `Wedding ${testWedding.id}` })).toBeInTheDocument()
+    expect(captured.deleted).toBe(true)
+  })
+
+  it('keeps the dialog open and shows the error when the delete fails', async () => {
+    server.use(http.delete(eventApiPath(testEvent), () => problemResponse(500, { title: 'An error occurred.' })))
+    const { user, dialog } = await openDeleteDialog()
+
+    await user.click(within(dialog).getByRole('button', { name: 'Delete event' }))
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Something went wrong on our side. Please try again.',
+    )
+    expect(within(dialog).getByRole('button', { name: 'Delete event' })).toBeEnabled()
+  })
+
+  it('does not show an earlier error when the dialog is opened again', async () => {
+    server.use(http.delete(eventApiPath(testEvent), () => problemResponse(500, { title: 'An error occurred.' })))
+    const { user, dialog } = await openDeleteDialog()
+    await user.click(within(dialog).getByRole('button', { name: 'Delete event' }))
+    await within(dialog).findByRole('alert')
+
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await user.click(screen.getByRole('button', { name: 'Delete event' }))
+
+    expect(within(screen.getByRole('dialog')).queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('removes the event from the wedding page list', async () => {
+    // The whole flow through the real routes: the list is refetched after the delete.
+    signInTestUser()
+    serveEvent(testEvent)
+    captureDeleteRequest()
+    server.use(http.get(`/api/weddings/${testWedding.id}`, () => HttpResponse.json(testWedding)))
+    serveTestEvents([])
+    const user = userEvent.setup()
+    renderWithProviders(<AppRoutes />, { route: editPath(testEvent) })
+
+    await user.click(await screen.findByRole('button', { name: 'Delete event' }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete event' }))
+
+    expect(await screen.findByText(/No events yet/)).toBeInTheDocument()
   })
 })

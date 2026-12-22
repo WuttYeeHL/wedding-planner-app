@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { FormError } from '../../components/FormError'
 import { ApiError } from '../../lib/apiClient'
 import { getFormErrorMessage } from '../../lib/apiErrors'
 import { EventForm } from './EventForm'
-import { useEvent, useUpdateEvent } from './hooks'
+import { useDeleteEvent, useEvent, useUpdateEvent } from './hooks'
 import type { EventResponse, UpdateEventRequest } from './types'
 
 /** The page at /weddings/:weddingId/events/:eventId/edit. */
@@ -73,7 +75,51 @@ function EditEventForm({ weddingId, event }: { weddingId: string; event: EventRe
         cancelPath={weddingPath}
         onSubmit={handleSubmit}
       />
+
+      <DeleteEvent weddingId={weddingId} event={event} />
     </>
+  )
+}
+
+/** A Delete button that asks for confirmation in a dialog, then deletes the event and goes back to the wedding. */
+function DeleteEvent({ weddingId, event }: { weddingId: string; event: EventResponse }) {
+  const navigate = useNavigate()
+  const deleteEvent = useDeleteEvent(weddingId)
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+
+  const handleConfirm = () => {
+    // replace: the edit page of a deleted event is not somewhere "Back" should return to.
+    deleteEvent.mutate(event.id, { onSuccess: () => navigate(`/weddings/${weddingId}`, { replace: true }) })
+  }
+
+  const handleCancel = () => {
+    setIsConfirmOpen(false)
+    // Forget a failed attempt, so its error is not shown the next time the dialog opens.
+    deleteEvent.reset()
+  }
+
+  return (
+    <div className="border-t border-stone-200 pt-6">
+      <button
+        type="button"
+        onClick={() => setIsConfirmOpen(true)}
+        className="rounded-md border border-red-300 px-4 py-2 font-medium text-red-700 hover:bg-red-50"
+      >
+        Delete event
+      </button>
+
+      <ConfirmDialog
+        open={isConfirmOpen}
+        title="Delete this event?"
+        message={`"${event.name}" will be removed from the wedding. This cannot be undone.`}
+        confirmLabel="Delete event"
+        pendingLabel="Deleting…"
+        isPending={deleteEvent.isPending}
+        error={getFormErrorMessage(deleteEvent.error)}
+        onConfirm={handleConfirm}
+        onCancel={handleCancel}
+      />
+    </div>
   )
 }
 
