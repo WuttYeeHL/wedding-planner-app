@@ -1,25 +1,12 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { renderHook, waitFor } from '@testing-library/react'
+import { waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
 import { ApiError } from '../../lib/apiClient'
 import { problemResponse } from '../../test/auth'
+import { renderWithQueryClient } from '../../test/renderWithQueryClient'
 import { server } from '../../test/server'
 import { testWedding as wedding, testWeddingSummary as summary } from '../../test/weddings'
 import { useCreateWedding, useWedding, useWeddings, weddingKeys } from './hooks'
-
-/** Renders a hook with its own query client, which the test can inspect. Retries are off. */
-function renderWithQueryClient<T>(hook: () => T) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
-
-  return { queryClient, ...renderHook(hook, { wrapper }) }
-}
 
 describe('useWeddings', () => {
   it('returns the weddings from the API', async () => {
